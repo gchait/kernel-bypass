@@ -1,0 +1,8 @@
+before: lo enp0s2 enp0s3 
+after:  lo enp0s2 
+============================================
+  TX-packets: 54948909       TX-dropped: 1017553363    TX-total: 1072502272
+idle polling core (no traffic), CPU 1 busy %:
+100
+returned: lo enp0s2 enp0s3 
+host kbtap0 received: 54948918

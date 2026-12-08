@@ -1,0 +1,23 @@
+== nftables: drop udp dport 9 at the IP output hook (inet table, hook output)
+  udp-socket               sent=0 failed=2704629                rule drops so far: packets 2704629
+  af-packet                sent=945385 failed=0                 rule drops so far: packets 2704629
+  af-packet-qdisc-bypass   sent=1087567 failed=0                rule drops so far: packets 2704629
+  af-xdp-copy              sent=860192                          rule drops so far: packets 2704629
+  af-xdp-zerocopy          sent=3105152                         rule drops so far: packets 2704629
+== nftables: drop udp dport 9 at the device egress hook (netdev table, hook egress)
+  udp-socket               sent=2326421 failed=0                rule drops so far: packets 2326421
+  af-packet                sent=0 failed=3424824                rule drops so far: packets 5751245
+  af-packet-qdisc-bypass   sent=0 failed=3436513                rule drops so far: packets 9187758
+  af-xdp-copy              sent=959441                          rule drops so far: packets 9187758
+  af-xdp-zerocopy          sent=2908352                         rule drops so far: packets 9187758
+== tcpdump on enp0s3: frames captured while each sender runs
+  udp-socket               captured=1000
+  af-packet                captured=1000
+  af-packet-qdisc-bypass   captured=0
+  af-xdp-copy              captured=0
+  af-xdp-zerocopy          captured=0
+== Scapy SYN to 192.168.77.1:8080; what the guest kernel does with the SYN-ACK
+  scapy got: SA
+14:16:16.559520 IP 192.168.77.2.40001 > 192.168.77.1.8080: Flags [S], seq 1000, win 8192, length 0
+14:16:16.559613 IP 192.168.77.1.8080 > 192.168.77.2.40001: Flags [S.], seq 942378251, ack 1001, win 64240, options [mss 1460], length 0
+14:16:16.559628 IP 192.168.77.2.40001 > 192.168.77.1.8080: Flags [R], seq 1001, win 0, length 0

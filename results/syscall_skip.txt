@@ -1,0 +1,9 @@
+clocksource: kvm-clock, kernel 7.3.8-300.fc45.x86_64
+vdso       ns/op, median of 3: 16.2
+syscall    ns/op, median of 3: 87.6
+mutex      ns/op, median of 3: 2.5
+contended  ns/op, median of 3: 40.5
+vdso       system calls under strace: futex=1 
+syscall    system calls under strace: clock_gettime=10000000 futex=1 
+mutex      system calls under strace: futex=1 
+contended  system calls under strace: futex=19381 

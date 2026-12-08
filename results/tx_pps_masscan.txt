@@ -1,0 +1,2 @@
+method                                    host pps (median) guest cores                                     runs  guest-reported
+masscan (AF_PACKET)                                 648,872        0.99                 [648872, 630756, 650739]  sent=3893237 host=5169812; sent=3784541 host=5090641; sent=3904438 host=5081429

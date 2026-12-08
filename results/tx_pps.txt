@@ -1,0 +1,12 @@
+method                                    host pps (median) guest cores                                     runs  guest-reported
+Scapy send(), one call per packet                        70        0.06                             [69, 70, 70]  sent=689 host=689; sent=699 host=699; sent=704 host=704
+Scapy sendp(count=50000)                              5,601        0.64                       [5568, 5612, 5601]  sent=50000 host=50000; sent=50000 host=50000; sent=50000 host=50000
+Scapy, one layer-2 socket reused                      5,678        1.00                       [5675, 5723, 5678]  sent=56750 host=56750; sent=57226 host=57226; sent=56776 host=56776
+Python UDP socket, send()                           142,289        1.00                 [142289, 143992, 140619]  sent=1422899 host=1422899; sent=1439938 host=1439938; sent=1406205 host=1406205
+C UDP socket, send()                                336,872        1.00                 [334544, 344818, 336872]  sent=3345443 host=3345443; sent=3448177 host=3448177; sent=3368726 host=3368726
+C UDP socket, sendmmsg() x64                        441,440        1.00                 [454887, 441440, 432006]  sent=4548928 host=4548928; sent=4414400 host=4414400; sent=4320064 host=4320064
+C AF_PACKET, send()                                 513,466        1.00                 [508651, 513466, 524902]  sent=5086518 host=5086518; sent=5134665 host=5134665; sent=5249025 host=5249025
+C AF_PACKET, PACKET_QDISC_BYPASS                    685,899        1.00                 [666212, 685899, 698860]  sent=6662119 host=6662119; sent=6858997 host=6858997; sent=6988600 host=6988600
+AF_XDP, copy mode                                 1,059,657        1.00              [1062212, 1046175, 1059657]  sent=10622099 host=10622131; sent=10461742 host=10461774; sent=10596530 host=10596573
+AF_XDP, zero-copy mode                            3,209,688        1.01              [3209688, 3219558, 3201881]  sent=32095232 host=32096896; sent=32193536 host=32195584; sent=32017152 host=32018816
+DPDK testpmd txonly (virtio PMD)                  5,539,965        1.00              [5553754, 5518980, 5539965]  sent=55537532 host=55537540; sent=55189790 host=55189799; sent=55399646 host=55399653

@@ -1,0 +1,3 @@
+method                                    host pps (median) guest cores                                     runs  guest-reported
+C UDP socket, io_uring x64 per submit               629,013        1.00                 [633260, 629013, 615801]  sent=6332615 host=6332615; sent=6290146 host=6290146; sent=6157962 host=6158026
+C UDP socket, io_uring SQPOLL on CPU 2            1,058,267        2.23              [1037469, 1058267, 1060315]  sent=10374564 host=10374692; sent=10582543 host=10582671; sent=10603017 host=10603145

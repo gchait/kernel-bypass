@@ -1,0 +1,41 @@
+python3-scapy-2.7.0-5.fc45.noarch
+== strace -c, Scapy send() for 3 s (one AF_PACKET socket opened, bound and closed per packet)
+sent=193 pps=64
+100.00    0.050242           6      8174       266 total
+ 31.96    0.016056          11      1395           setsockopt
+ 10.50    0.005277           8       647           close
+  7.87    0.003952        3952         1           wait4
+  7.67    0.003852          18       204           sendto
+  6.59    0.003313          16       204           socket
+  5.99    0.003011           1      1607       240 newfstatat
+  5.47    0.002749           3       745           read
+== slowest syscalls (>5 ms), Scapy send() for 1 s
+  sendto  calls=54 mean_ms=0.08 over_5ms=0
+  bind    calls=54 mean_ms=6.41 over_5ms=38
+  socket  calls=54 mean_ms=0.04 over_5ms=0
+  close   calls=472 mean_ms=0.36 over_5ms=3
+== cProfile, one Scapy layer-2 socket reused for 3 s
+         7922783 function calls (7668962 primitive calls) in 2.998 seconds
+   List reduced from 5636 to 14 due to restriction <'supersocket.py|packet.py:627|packet.py:779'>
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     4891    0.006    0.000    2.386    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:103(send)
+5003/4912    0.002    0.000    2.303    0.000 /usr/lib/python3.15/site-packages/scapy/packet.py:627(__bytes__)
+5003/4912    0.004    0.000    2.302    0.000 /usr/lib/python3.15/site-packages/scapy/packet.py:779(build)
+        1    0.000    0.000    0.003    0.003 /usr/lib/python3.15/site-packages/scapy/supersocket.py:1(<module>)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:85(SuperSocket)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:412(L3RawSocket6)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:505(StreamSocketPeekless)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:322(L3RawSocket)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:555(L2ListenTcpdump)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:71(tpacket_auxdata)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:612(IterSocket)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:457(StreamSocket)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:433(SimpleSocket)
+        1    0.000    0.000    0.000    0.000 /usr/lib/python3.15/site-packages/scapy/supersocket.py:53(_SuperSocket_metaclass)
+== wall time per syscall, Scapy send() for 2 s under strace -f -T
+sent=106 pps=53
+  bind         calls=117    total_s=0.871
+  close        calls=557    total_s=0.486
+  setsockopt   calls=786    total_s=0.040
+  newfstatat   calls=1606   total_s=0.020
+  read         calls=745    total_s=0.012

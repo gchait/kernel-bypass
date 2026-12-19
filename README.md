@@ -18,12 +18,9 @@ findings.
 
 ## Layout
 
-- `guest/` holds the programs that run inside the test VM: transmit senders (`udp_send.c`, `packet_send.c`,
-  `xsk_send.c`, `uring_send.c`, `py_send.py`, `masscan.sh`, `dpdk.sh`), the vDSO and futex timer (`syscall_skip.c`), the
-  kernel-visibility demo (`demo.sh`), the test NIC setup (`net.sh`) and the QUIC/TLS/TCP CPU benchmark (`quicbench/`).
-- `scripts/` drives them from the host: `lab.py` boots the VM, and `tx_bench.py`, `quic_bench.py` and `syscall_bench.sh`
-  write the tables in `results/`.
-- `research_notes/` has one file per topic, with a quote and a link for every fact.
+`guest/` has the programs that run in the test VM, and `scripts/` runs them from the host: `lab.py` boots the VM, and
+the other scripts write the tables in `results/`. `research_notes.md` has findings from the research that the post
+doesn't use.
 
 ## Lab
 
@@ -48,5 +45,4 @@ file) in `vm/images/`.
   core shows up.
 - The Scapy figures come from Fedora's python3-scapy 2.7.0, but the source links in the notes and the post point at
   v2.8.0.
-- The futex counts in `syscall_skip.txt` were taken under strace, which changes thread scheduling. Between runs the
-  contended count went from about 3,800 to 19,400 per 20 million operations.
+- The futex counts in `syscall_skip.txt` were taken under strace, which changes thread scheduling.

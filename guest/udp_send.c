@@ -17,13 +17,17 @@ static double now(void) {
 }
 
 int main(int argc, char **argv) {
+    if (argc < 4) {
+        fprintf(stderr, "usage: udp_send sendto|sendmmsg DST_IP SECONDS\n");
+        return 2;
+    }
     int mmsg = strcmp(argv[1], "sendmmsg") == 0;
     double secs = atof(argv[3]);
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     struct sockaddr_in dst = {.sin_family = AF_INET, .sin_port = htons(9)};
     inet_pton(AF_INET, argv[2], &dst.sin_addr);
     connect(fd, (struct sockaddr *)&dst, sizeof dst);
-    char payload[18] = "kernel-bypass-test";
+    char payload[18] __attribute__((nonstring)) = "kernel-bypass-test";
     struct iovec iov = {payload, sizeof payload};
     struct mmsghdr msgs[BATCH];
     memset(msgs, 0, sizeof msgs);
@@ -36,9 +40,15 @@ int main(int argc, char **argv) {
     while (now() < end) {
         if (mmsg) {
             int n = sendmmsg(fd, msgs, BATCH, 0);
-            if (n > 0) sent += n; else failed++;
+            if (n > 0)
+                sent += n;
+            else
+                failed++;
         } else {
-            if (send(fd, payload, sizeof payload, 0) > 0) sent++; else failed++;
+            if (send(fd, payload, sizeof payload, 0) > 0)
+                sent++;
+            else
+                failed++;
         }
     }
     printf("sent=%lu failed=%lu pps=%.0f\n", sent, failed, sent / (now() - start));

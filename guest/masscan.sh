@@ -5,12 +5,12 @@
 secs=$1
 c=/sys/class/net/enp0s3/statistics/tx_packets
 taskset -c 1 masscan 10.0.0.0/8 -p80 --rate 100000000 --adapter enp0s3 --adapter-ip 192.168.77.2 \
-    --router-mac 02-00-00-00-00-99 --wait 0 >/dev/null 2>&1 &
+  --router-mac 02-00-00-00-00-99 --wait 0 > /dev/null 2>&1 &
 pid=$!
 sleep 2
 before=$(cat $c)
 sleep $((secs - 4))
 sent=$(($(cat $c) - before))
 kill -9 $pid
-wait $pid 2>/dev/null
+wait $pid 2> /dev/null
 echo "sent=$sent pps=$((sent / (secs - 4)))"

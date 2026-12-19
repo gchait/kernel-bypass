@@ -6,6 +6,7 @@ usage: py_send.py MODE SECONDS
   scapy-socket   one Scapy layer-2 socket reused for every packet
   socket         Python's own UDP socket, send() per packet
 """
+
 import socket
 import sys
 import time

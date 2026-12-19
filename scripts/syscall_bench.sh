@@ -1,7 +1,8 @@
 #!/bin/bash
 # Median of three runs of guest/syscall_skip for each case, plus the futex and clock_gettime system calls each case
 # makes (strace -c), written to results/syscall_skip.txt. Needs a guest from `lab.py up` with syscall_skip.c in /root/kb.
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
+# shellcheck disable=SC2016 # the guest shell expands this script
 python3 scripts/lab.py run 'cd /root/kb && gcc -O2 -Wall -pthread -o syscall_skip syscall_skip.c &&
 echo "clocksource: $(cat /sys/devices/system/clocksource/clocksource0/current_clocksource), kernel $(uname -r)"
 for m in vdso syscall mutex contended; do

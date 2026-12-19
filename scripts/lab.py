@@ -8,6 +8,8 @@ method the same way, including DPDK, which takes the NIC away from the guest ker
     lab.py push SRC         copy a local file into /root/kb in the guest
     lab.py down             power off the guest and delete kbtap0
 """
+
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -21,22 +23,44 @@ MAC = "52:54:00:77:00:02"
 
 
 def sudo(*args, check=True):
-    return subprocess.run(["sudo", "-n", *args], check=check, capture_output=True, text=True)
+    return subprocess.run(
+        ["sudo", "-n", *args], check=check, capture_output=True, text=True
+    )
 
 
 def ssh(cmd):
     port = STATE.read_text().strip()
-    return subprocess.run(["ssh", "-q", "-i", str(KEY), "-p", port, "-o", "StrictHostKeyChecking=no",
-                           "-o", "UserKnownHostsFile=/dev/null", "-o", "BatchMode=yes", "op@127.0.0.1",
-                           "sudo bash -c " + __import__("shlex").quote(cmd)])
+    return subprocess.run(
+        [
+            "ssh",
+            "-q",
+            "-i",
+            str(KEY),
+            "-p",
+            port,
+            "-o",
+            "StrictHostKeyChecking=no",
+            "-o",
+            "UserKnownHostsFile=/dev/null",
+            "-o",
+            "BatchMode=yes",
+            "op@127.0.0.1",
+            "sudo bash -c " + shlex.quote(cmd),
+        ],
+        check=False,
+    )
 
 
 def up():
     sudo("ip", "tuntap", "add", "dev", TAP, "mode", "tap", "multi_queue", check=False)
     sudo("ip", "addr", "replace", "192.168.77.1/24", "dev", TAP)
     sudo("ip", "link", "set", TAP, "up")
-    extra = ["-netdev", f"tap,id=n1,ifname={TAP},script=no,downscript=no,vhost=on,queues=2",
-             "-device", f"virtio-net-pci,netdev=n1,mac={MAC},mq=on,vectors=6,disable-legacy=on,iommu_platform=on"]
+    extra = [
+        "-netdev",
+        f"tap,id=n1,ifname={TAP},script=no,downscript=no,vhost=on,queues=2",
+        "-device",
+        f"virtio-net-pci,netdev=n1,mac={MAC},mq=on,vectors=6,disable-legacy=on,iommu_platform=on",
+    ]
     vm = VM("lab", IMAGE, memory=8192, disk="40G", smp=4, extra=extra)
     STATE.write_text(str(vm.ssh_port))
     vm.httpd.shutdown()
@@ -56,8 +80,27 @@ if __name__ == "__main__":
         sys.exit(ssh(sys.argv[2]).returncode)
     elif action == "push":
         port = STATE.read_text().strip()
-        sys.exit(subprocess.run(["scp", "-q", "-i", str(KEY), "-P", port, "-o", "StrictHostKeyChecking=no",
-                                 "-o", "UserKnownHostsFile=/dev/null", sys.argv[2],
-                                 "op@127.0.0.1:/tmp/"]).returncode or ssh(f"mkdir -p /root/kb && mv /tmp/{Path(sys.argv[2]).name} /root/kb/").returncode)
+        sys.exit(
+            subprocess.run(
+                [
+                    "scp",
+                    "-q",
+                    "-i",
+                    str(KEY),
+                    "-P",
+                    port,
+                    "-o",
+                    "StrictHostKeyChecking=no",
+                    "-o",
+                    "UserKnownHostsFile=/dev/null",
+                    sys.argv[2],
+                    "op@127.0.0.1:/tmp/",
+                ],
+                check=False,
+            ).returncode
+            or ssh(
+                f"mkdir -p /root/kb && mv /tmp/{Path(sys.argv[2]).name} /root/kb/"
+            ).returncode
+        )
     elif action == "down":
         down()

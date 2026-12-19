@@ -11,14 +11,17 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#define FRAME_LEN 60  // 64 on the wire with the FCS
+#define FRAME_LEN 60 // 64 on the wire with the FCS
 
 static unsigned short csum(const void *data, int len) {
     const unsigned short *p = data;
     unsigned long sum = 0;
-    for (; len > 1; len -= 2) sum += *p++;
-    if (len) sum += *(const unsigned char *)p;
-    while (sum >> 16) sum = (sum & 0xffff) + (sum >> 16);
+    for (; len > 1; len -= 2)
+        sum += *p++;
+    if (len)
+        sum += *(const unsigned char *)p;
+    while (sum >> 16)
+        sum = (sum & 0xffff) + (sum >> 16);
     return ~sum;
 }
 
@@ -26,8 +29,8 @@ static void build_frame(unsigned char *f, const char *iface, const char *dst_mac
                         const char *dst_ip) {
     memset(f, 0, FRAME_LEN);
     struct ether_header *eth = (void *)f;
-    sscanf(dst_mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &eth->ether_dhost[0], &eth->ether_dhost[1],
-           &eth->ether_dhost[2], &eth->ether_dhost[3], &eth->ether_dhost[4], &eth->ether_dhost[5]);
+    sscanf(dst_mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &eth->ether_dhost[0], &eth->ether_dhost[1], &eth->ether_dhost[2],
+           &eth->ether_dhost[3], &eth->ether_dhost[4], &eth->ether_dhost[5]);
     struct ifreq ifr = {0};
     strncpy(ifr.ifr_name, iface, IFNAMSIZ - 1);
     int s = socket(AF_INET, SOCK_DGRAM, 0);

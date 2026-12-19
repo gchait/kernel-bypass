@@ -32,12 +32,18 @@ static void *worker(void *arg) {
 }
 
 int main(int argc, char **argv) {
+    if (argc < 2) {
+        fprintf(stderr, "usage: syscall_skip vdso|syscall|mutex|contended\n");
+        return 2;
+    }
     struct timespec ts;
     double start = now();
     if (strcmp(argv[1], "vdso") == 0) {
-        for (long i = 0; i < N; i++) clock_gettime(CLOCK_MONOTONIC, &ts);
+        for (long i = 0; i < N; i++)
+            clock_gettime(CLOCK_MONOTONIC, &ts);
     } else if (strcmp(argv[1], "syscall") == 0) {
-        for (long i = 0; i < N; i++) syscall(SYS_clock_gettime, CLOCK_MONOTONIC, &ts);
+        for (long i = 0; i < N; i++)
+            syscall(SYS_clock_gettime, CLOCK_MONOTONIC, &ts);
     } else if (strcmp(argv[1], "mutex") == 0) {
         worker(NULL);
     } else {

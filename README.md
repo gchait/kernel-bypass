@@ -36,8 +36,9 @@ nftables strace perf golang sysstat pciutils kernel-modules-extra liburing-devel
 ```
 
 `vm/` is gitignored. Create the key with `ssh-keygen -q -t ed25519 -N '' -f vm/keys/id_ed25519`, and put
-`Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2` (from the Fedora 45 Cloud download page, checked against its CHECKSUM
-file) in `vm/images/`.
+`Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2` (from
+[Fedora's cloud images](https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/), checked
+against its CHECKSUM file) in `vm/images/`.
 
 ## Caveats
 

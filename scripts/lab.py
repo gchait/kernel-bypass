@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from vm import KEY, ROOT, VM
+from vm import ROOT, SSH_OPTIONS, VM
 
 IMAGE = ROOT / "images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2"
 STATE = ROOT / "run/lab/ssh_port"
@@ -28,27 +28,27 @@ def sudo(*args, check=True):
     )
 
 
-def ssh(cmd):
+def ssh(cmd, capture=False):
     port = STATE.read_text().strip()
     return subprocess.run(
         [
             "ssh",
-            "-q",
-            "-i",
-            str(KEY),
+            *SSH_OPTIONS,
             "-p",
             port,
-            "-o",
-            "StrictHostKeyChecking=no",
-            "-o",
-            "UserKnownHostsFile=/dev/null",
-            "-o",
-            "BatchMode=yes",
             "op@127.0.0.1",
             "sudo bash -c " + shlex.quote(cmd),
         ],
         check=False,
+        capture_output=capture,
+        text=True,
     )
+
+
+def guest(cmd):
+    """Run a command in the guest as root and return its output."""
+    r = ssh(cmd, capture=True)
+    return r.stdout + r.stderr
 
 
 def up():
@@ -84,15 +84,9 @@ if __name__ == "__main__":
             subprocess.run(
                 [
                     "scp",
-                    "-q",
-                    "-i",
-                    str(KEY),
+                    *SSH_OPTIONS,
                     "-P",
                     port,
-                    "-o",
-                    "StrictHostKeyChecking=no",
-                    "-o",
-                    "UserKnownHostsFile=/dev/null",
                     sys.argv[2],
                     "op@127.0.0.1:/tmp/",
                 ],

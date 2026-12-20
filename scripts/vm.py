@@ -14,6 +14,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "vm"
 KEY = ROOT / "keys/id_ed25519"
+SSH_OPTIONS = [
+    "-q",
+    "-i",
+    str(KEY),
+    "-o",
+    "StrictHostKeyChecking=no",
+    "-o",
+    "UserKnownHostsFile=/dev/null",
+    "-o",
+    "BatchMode=yes",
+]
 
 USER_DATA = """#cloud-config
 users:
@@ -128,19 +139,11 @@ class VM:
     def run(self, user, script, check_timeout=None):
         cmd = [
             "ssh",
-            "-q",
-            "-i",
-            str(KEY),
+            *SSH_OPTIONS,
             "-p",
             str(self.ssh_port),
             "-o",
-            "StrictHostKeyChecking=no",
-            "-o",
-            "UserKnownHostsFile=/dev/null",
-            "-o",
             "ConnectTimeout=10",
-            "-o",
-            "BatchMode=yes",
             f"{user}@127.0.0.1",
             "bash -lc " + shlex.quote(script),
         ]

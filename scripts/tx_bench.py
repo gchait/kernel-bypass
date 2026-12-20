@@ -1,18 +1,18 @@
 """Transmit the same 64-byte UDP frame from the guest by every method, pinned to one guest CPU, and count what reaches
 the host's kbtap0. Each method runs RUNS times for SECONDS; the table reports the median of the host-side rate.
 
-Needs a guest from `lab.py up` with the programs in guest/ built in /root/kb (see build in setup()).
+Needs a guest from `lab.py up` with the files in guest/ in /root/kb, where setup() builds them.
 """
 
 import re
 import statistics
-import subprocess
 import sys
 import time
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE.parent / "results/tx_pps.txt"
+from lab import guest
+
+OUT = Path(__file__).resolve().parent.parent / "results/tx_pps.txt"
 RUNS, SECONDS = 3, 10
 # masscan.sh reports enp0s3's transmit counter over a window inside its run, so its own rate is used: the host count
 # would also cover startup and exit.
@@ -56,14 +56,8 @@ METHODS = [
 ]
 
 
-def guest(cmd):
-    r = subprocess.run(
-        [sys.executable, str(HERE / "lab.py"), "run", f"cd /root/kb && {{ {cmd}; }}"],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    return r.stdout + r.stderr
+def run(cmd):
+    return guest(f"cd /root/kb && {{ {cmd}; }}")
 
 
 def rx():
@@ -72,7 +66,7 @@ def rx():
 
 def setup():
     print(
-        guest(
+        run(
             "gcc -O2 -Wall -o udp_send udp_send.c && gcc -O2 -Wall -o packet_send packet_send.c && "
             "gcc -O2 -Wall -o xsk_send xsk_send.c -lxdp -lbpf && gcc -O2 -Wall -o uring_send uring_send.c -luring && "
             "bash net.sh && uname -r"
@@ -92,7 +86,7 @@ def cores_busy(mpstat):
 
 
 def route_ok():
-    return "dev enp0s3" in guest("ip route get 192.168.77.3")
+    return "dev enp0s3" in run("ip route get 192.168.77.3")
 
 
 def main():
@@ -111,7 +105,7 @@ def main():
             if not route_ok():
                 sys.exit(f"192.168.77.3 is not routed through enp0s3 before {name}")
             before = rx()
-            out = guest(
+            out = run(
                 f"(sleep 3; mpstat -P ALL 5 1 > /tmp/mp.txt) & {cmd}; wait; echo MPSTAT; cat /tmp/mp.txt"
             )
             out, _, mp = out.partition("MPSTAT")

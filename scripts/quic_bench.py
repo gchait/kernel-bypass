@@ -5,12 +5,12 @@ Each case runs RUNS times; the table reports medians. Needs guest/quicbench buil
 
 import re
 import statistics
-import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE.parent / "results/quic_cpu.txt"
+from lab import guest
+
+OUT = Path(__file__).resolve().parent.parent / "results/quic_cpu.txt"
 RUNS, BYTES = 3, 2_000_000_000
 CASES = [
     ("TCP, no encryption", "tcp", ""),
@@ -20,23 +20,13 @@ CASES = [
 ]
 
 
-def guest(cmd):
-    r = subprocess.run(
-        [sys.executable, str(HERE / "lab.py"), "run", cmd],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    return r.stdout + r.stderr
-
-
 def main():
     print(
         guest("sysctl -w net.core.rmem_max=7500000 net.core.wmem_max=7500000"), end=""
     )
     lines = [
         (
-            f"quic-go {guest('grep -m1 quic-go /root/kb/quicbench/go.mod').split()[1]}, "
+            f"quic-go {guest('grep -m1 quic-go /root/kb/quicbench/go.mod').split()[-1]}, "
             f"kernel {guest('uname -r').strip()}, {BYTES / 1e9:.0f} GB per run, median of {RUNS}"
         ),
         f"{'case':32} {'lo MTU':>7} {'Gbit/s':>7} {'CPU s/GB':>9}",

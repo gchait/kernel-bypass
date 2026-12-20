@@ -11,16 +11,12 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "now.h"
+
 #define N 10000000L
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static volatile long counter;
-
-static double now(void) {
-    struct timespec t;
-    clock_gettime(CLOCK_MONOTONIC, &t);
-    return t.tv_sec * 1e9 + t.tv_nsec;
-}
 
 static void *worker(void *arg) {
     for (long i = 0; i < N; i++) {
@@ -54,6 +50,6 @@ int main(int argc, char **argv) {
         pthread_join(b, NULL);
     }
     long ops = strcmp(argv[1], "contended") == 0 ? 2 * N : N;
-    printf("%s ns_per_op=%.1f\n", argv[1], (now() - start) / ops);
+    printf("%s ns_per_op=%.1f\n", argv[1], (now() - start) * 1e9 / ops);
     return 0;
 }

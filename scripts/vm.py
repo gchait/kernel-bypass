@@ -10,6 +10,7 @@ import socket
 import subprocess
 import threading
 import time
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "vm"
@@ -80,9 +81,7 @@ class VM:
             f"instance-id: {name}\nlocal-hostname: {name}\n"
         )
         (seed / "vendor-data").write_text("")
-        handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(
-            *a, directory=str(seed), **k
-        )
+        handler = partial(http.server.SimpleHTTPRequestHandler, directory=str(seed))
         self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()

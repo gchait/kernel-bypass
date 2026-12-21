@@ -1,4 +1,5 @@
-// Build the same 64-byte Ethernet/IPv4/UDP frame (18-byte payload to port 9) that udp_send's socket produces.
+// Build the same 64-byte Ethernet/IPv4/UDP frame (18-byte payload to port 9) that
+// udp_send's socket produces.
 #pragma once
 #include <arpa/inet.h>
 #include <net/ethernet.h>
@@ -25,12 +26,13 @@ static unsigned short csum(const void *data, int len) {
     return ~sum;
 }
 
-static void build_frame(unsigned char *f, const char *iface, const char *dst_mac, const char *src_ip,
-                        const char *dst_ip) {
+static void build_frame(unsigned char *f, const char *iface, const char *dst_mac,
+                        const char *src_ip, const char *dst_ip) {
     memset(f, 0, FRAME_LEN);
     struct ether_header *eth = (void *)f;
-    sscanf(dst_mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &eth->ether_dhost[0], &eth->ether_dhost[1], &eth->ether_dhost[2],
-           &eth->ether_dhost[3], &eth->ether_dhost[4], &eth->ether_dhost[5]);
+    sscanf(dst_mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &eth->ether_dhost[0],
+           &eth->ether_dhost[1], &eth->ether_dhost[2], &eth->ether_dhost[3],
+           &eth->ether_dhost[4], &eth->ether_dhost[5]);
     struct ifreq ifr = {0};
     strncpy(ifr.ifr_name, iface, IFNAMSIZ - 1);
     int s = socket(AF_INET, SOCK_DGRAM, 0);

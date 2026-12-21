@@ -2,7 +2,7 @@
   "config": {
     "default": true,
     "MD001": false,
-    "MD013": { "line_length": 120, "tables": false, "code_blocks": false },
+    "MD013": { "line_length": 88, "tables": false, "code_blocks": false },
     "MD024": { "siblings_only": true },
     "MD026": { "punctuation": ".,;:" },
     "MD041": false,

@@ -1,5 +1,5 @@
-// Send 18-byte UDP payloads (64-byte frames on the wire) through a kernel UDP socket for a fixed time.
-// usage: udp_send sendto|sendmmsg DST_IP SECONDS
+// Send 18-byte UDP payloads (64-byte frames on the wire) through a kernel UDP socket
+// for a fixed time. usage: udp_send sendto|sendmmsg DST_IP SECONDS
 #define _GNU_SOURCE
 #include <arpa/inet.h>
 #include <stdio.h>

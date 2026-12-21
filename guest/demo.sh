@@ -8,17 +8,17 @@ cd /root/kb || exit 1
 A="enp0s3 02:00:00:00:00:99 192.168.77.2 192.168.77.3 1"
 declare -A SENDERS=(
   ["udp-socket"]="./udp_send sendto 192.168.77.3 1"
-  ["af-packet"]="./packet_send $A"
-  ["af-packet-qdisc-bypass"]="./packet_send $A qdisc-bypass"
-  ["af-xdp-copy"]="./xsk_send $A copy"
-  ["af-xdp-zerocopy"]="./xsk_send $A zerocopy"
+  ["af-packet"]="./packet_send ${A}"
+  ["af-packet-qdisc-bypass"]="./packet_send ${A} qdisc-bypass"
+  ["af-xdp-copy"]="./xsk_send ${A} copy"
+  ["af-xdp-zerocopy"]="./xsk_send ${A} zerocopy"
 )
 ORDER="udp-socket af-packet af-packet-qdisc-bypass af-xdp-copy af-xdp-zerocopy"
 
 run_all() { # $1: nft chain to read the counter from, e.g. "inet kb out"
-  for s in $ORDER; do
-    out=$(${SENDERS[$s]} 2>&1 | grep -oE 'sent=[0-9]+|failed=[0-9]+|socket: .*' | tr '\n' ' ')
-    printf '  %-24s %-36s rule drops so far: %s\n' "$s" "$out" "$(nft list chain "$1" | grep -oE 'packets [0-9]+')"
+  for s in ${ORDER}; do
+    out=$(${SENDERS[${s}]} 2>&1 | grep -oE 'sent=[0-9]+|failed=[0-9]+|socket: .*' | tr '\n' ' ')
+    printf '  %-24s %-36s rule drops so far: %s\n' "${s}" "${out}" "$(nft list chain "${1}" | grep -oE 'packets [0-9]+')"
     sleep 1 # an AF_XDP socket releases its queue asynchronously
   done
 }
@@ -38,12 +38,12 @@ run_all "netdev kb eg"
 nft delete table netdev kb
 
 echo "== tcpdump on enp0s3: frames captured while each sender runs"
-for s in $ORDER; do
+for s in ${ORDER}; do
   timeout 3 tcpdump -nni enp0s3 -c 1000 'udp dst port 9' 2> /dev/null > /tmp/cap.txt &
   sleep 1
-  ${SENDERS[$s]} > /dev/null 2>&1
+  ${SENDERS[${s}]} > /dev/null 2>&1
   wait
-  printf '  %-24s captured=%s\n' "$s" "$(grep -c UDP /tmp/cap.txt)"
+  printf '  %-24s captured=%s\n' "${s}" "$(grep -c UDP /tmp/cap.txt)"
   sleep 1
 done
 

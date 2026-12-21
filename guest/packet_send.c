@@ -1,5 +1,6 @@
-// Send a prebuilt 64-byte Ethernet/IPv4/UDP frame through an AF_PACKET socket, the socket type Scapy uses on Linux.
-// usage: packet_send IFACE DST_MAC SRC_IP DST_IP SECONDS [qdisc-bypass]
+// Send a prebuilt 64-byte Ethernet/IPv4/UDP frame through an AF_PACKET socket, the
+// socket type Scapy uses on Linux. usage: packet_send IFACE DST_MAC SRC_IP DST_IP
+// SECONDS [qdisc-bypass]
 #include <arpa/inet.h>
 #include <linux/if_packet.h>
 #include <net/ethernet.h>
@@ -14,7 +15,9 @@
 
 int main(int argc, char **argv) {
     if (argc < 6) {
-        fprintf(stderr, "usage: packet_send IFACE DST_MAC SRC_IP DST_IP SECONDS [qdisc-bypass]\n");
+        fprintf(
+            stderr,
+            "usage: packet_send IFACE DST_MAC SRC_IP DST_IP SECONDS [qdisc-bypass]\n");
         return 2;
     }
     int fd = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_ALL));
@@ -29,7 +32,9 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
-    struct sockaddr_ll ll = {.sll_family = AF_PACKET, .sll_ifindex = if_nametoindex(argv[1]), .sll_halen = 6};
+    struct sockaddr_ll ll = {.sll_family = AF_PACKET,
+                             .sll_ifindex = if_nametoindex(argv[1]),
+                             .sll_halen = 6};
     if (bind(fd, (struct sockaddr *)&ll, sizeof ll)) {
         perror("bind");
         return 1;

@@ -1,5 +1,5 @@
-// Send the same 64-byte frame through an AF_XDP socket on queue 0, in copy or zero-copy mode.
-// usage: xsk_send IFACE DST_MAC SRC_IP DST_IP SECONDS copy|zerocopy
+// Send the same 64-byte frame through an AF_XDP socket on queue 0, in copy or zero-copy
+// mode. usage: xsk_send IFACE DST_MAC SRC_IP DST_IP SECONDS copy|zerocopy
 #include <errno.h>
 #include <linux/if_link.h>
 #include <net/if.h>
@@ -19,12 +19,14 @@
 
 int main(int argc, char **argv) {
     if (argc < 7) {
-        fprintf(stderr, "usage: xsk_send IFACE DST_MAC SRC_IP DST_IP SECONDS copy|zerocopy\n");
+        fprintf(stderr,
+                "usage: xsk_send IFACE DST_MAC SRC_IP DST_IP SECONDS copy|zerocopy\n");
         return 2;
     }
     int zerocopy = strcmp(argv[6], "zerocopy") == 0;
     size_t size = (size_t)NUM_FRAMES * FRAME_SIZE;
-    void *buf = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    void *buf =
+        mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     struct xsk_ring_prod fill, tx;
     struct xsk_ring_cons comp, rx;
     struct xsk_umem *umem;
@@ -37,11 +39,12 @@ int main(int argc, char **argv) {
         fprintf(stderr, "umem: %s\n", strerror(-err));
         return 1;
     }
-    struct xsk_socket_config scfg = {.rx_size = XSK_RING_CONS__DEFAULT_NUM_DESCS,
-                                     .tx_size = XSK_RING_PROD__DEFAULT_NUM_DESCS,
-                                     .libxdp_flags = XSK_LIBXDP_FLAGS__INHIBIT_PROG_LOAD,
-                                     .xdp_flags = XDP_FLAGS_DRV_MODE,
-                                     .bind_flags = (zerocopy ? XDP_ZEROCOPY : XDP_COPY) | XDP_USE_NEED_WAKEUP};
+    struct xsk_socket_config scfg = {
+        .rx_size = XSK_RING_CONS__DEFAULT_NUM_DESCS,
+        .tx_size = XSK_RING_PROD__DEFAULT_NUM_DESCS,
+        .libxdp_flags = XSK_LIBXDP_FLAGS__INHIBIT_PROG_LOAD,
+        .xdp_flags = XDP_FLAGS_DRV_MODE,
+        .bind_flags = (zerocopy ? XDP_ZEROCOPY : XDP_COPY) | XDP_USE_NEED_WAKEUP};
     struct xsk_socket *xsk;
     err = xsk_socket__create(&xsk, argv[1], 0, umem, &rx, &tx, &scfg);
     if (err) {
@@ -49,8 +52,8 @@ int main(int argc, char **argv) {
         return 1;
     }
     for (int i = 0; i < NUM_FRAMES; i++)
-        build_frame((unsigned char *)buf + (size_t)i * FRAME_SIZE + XDP_PACKET_HEADROOM, argv[1], argv[2], argv[3],
-                    argv[4]);
+        build_frame((unsigned char *)buf + (size_t)i * FRAME_SIZE + XDP_PACKET_HEADROOM,
+                    argv[1], argv[2], argv[3], argv[4]);
     unsigned long sent = 0, kicks = 0;
     unsigned int next = 0, outstanding = 0;
     double start = now(), end = start + atof(argv[5]);

@@ -1,8 +1,10 @@
-// Nanoseconds per call for work the kernel arranged so that the common case needs no system call:
+// Nanoseconds per call for work the kernel arranged so that the common case needs no
+// system call:
 //   clock_gettime through the vDSO against the same call forced through syscall(2),
-//   an uncontended pthread mutex lock/unlock (a futex that never waits) against two threads contending for it.
-// Run the contended case under `strace -f -c -e futex` to count the futex calls each case makes.
-// usage: syscall_skip vdso|syscall|mutex|contended
+//   an uncontended pthread mutex lock/unlock (a futex that never waits) against two
+//   threads contending for it.
+// Run the contended case under `strace -f -c -e futex` to count the futex calls each
+// case makes. usage: syscall_skip vdso|syscall|mutex|contended
 #define _GNU_SOURCE
 #include <pthread.h>
 #include <stdio.h>

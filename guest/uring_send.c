@@ -1,6 +1,7 @@
-// Send the same 18-byte UDP payload (64-byte frames) through io_uring for a fixed time: 64 sends per submission, either
-// with io_uring_enter per batch or with a kernel SQPOLL thread that picks up submissions with no system call.
-// usage: uring_send batch|sqpoll DST_IP SECONDS
+// Send the same 18-byte UDP payload (64-byte frames) through io_uring for a fixed time:
+// 64 sends per submission, either with io_uring_enter per batch or with a kernel SQPOLL
+// thread that picks up submissions with no system call. usage: uring_send batch|sqpoll
+// DST_IP SECONDS
 #include <arpa/inet.h>
 #include <liburing.h>
 #include <stdio.h>

@@ -1,7 +1,9 @@
-"""Transmit the same 64-byte UDP frame from the guest by every method, pinned to one guest CPU, and count what reaches
-the host's kbtap0. Each method runs RUNS times for SECONDS; the table reports the median of the host-side rate.
+"""Transmit the same 64-byte UDP frame from the guest by every method, pinned to one
+guest CPU, and count what reaches the host's kbtap0. Each method runs RUNS times for
+SECONDS; the table reports the median of the host-side rate.
 
-Needs a guest from `lab.py up` with the files in guest/ in /root/kb, where setup() builds them.
+Needs a guest from `lab.py up` with the files in guest/ in /root/kb, where setup()
+builds them.
 """
 
 import re
@@ -14,8 +16,8 @@ from lab import guest
 
 OUT = Path(__file__).resolve().parent.parent / "results/tx_pps.txt"
 RUNS, SECONDS = 3, 10
-# masscan.sh reports enp0s3's transmit counter over a window inside its run, so its own rate is used: the host count
-# would also cover startup and exit.
+# masscan.sh reports enp0s3's transmit counter over a window inside its run, so its own
+# rate is used: the host count would also cover startup and exit.
 GUEST_RATE = {"masscan (AF_PACKET)"}
 ARGS = "enp0s3 02:00:00:00:00:99 192.168.77.2 192.168.77.3"
 PIN = "taskset -c 1"
@@ -67,16 +69,17 @@ def rx():
 def setup():
     print(
         run(
-            "gcc -O2 -Wall -o udp_send udp_send.c && gcc -O2 -Wall -o packet_send packet_send.c && "
-            "gcc -O2 -Wall -o xsk_send xsk_send.c -lxdp -lbpf && gcc -O2 -Wall -o uring_send uring_send.c -luring && "
-            "bash net.sh && uname -r"
+            "gcc -O2 -Wall -o udp_send udp_send.c && gcc -O2 -Wall -o packet_send"
+            " packet_send.c && gcc -O2 -Wall -o xsk_send xsk_send.c -lxdp -lbpf && gcc"
+            " -O2 -Wall -o uring_send uring_send.c -luring && bash net.sh && uname -r"
         ),
         end="",
     )
 
 
 def cores_busy(mpstat):
-    """Sum of busy share across all guest CPUs from `mpstat -P ALL` averages, in cores."""
+    """Sum of busy share across all guest CPUs from `mpstat -P ALL` averages, in
+    cores."""
     rows = [
         l.split()
         for l in mpstat.splitlines()
@@ -90,12 +93,16 @@ def route_ok():
 
 
 def main():
-    """Run every method, or only those whose name contains the first argument (results go to a suffixed file)."""
+    """Run every method, or only those whose name contains the first argument (results
+    go to a suffixed file)."""
     only = sys.argv[1] if len(sys.argv) > 1 else None
     dest = OUT if not only else OUT.with_name(f"tx_pps_{only.lower().split()[0]}.txt")
     setup()
     lines = [
-        f"{'method':40} {'host pps (median)':>18} {'guest cores':>11} {'runs':>40}  guest-reported"
+        (
+            f"{'method':40} {'host pps (median)':>18} {'guest cores':>11} {'runs':>40} "
+            " guest-reported"
+        )
     ]
     for name, cmd in METHODS:
         if only and only not in name:
@@ -106,14 +113,16 @@ def main():
                 sys.exit(f"192.168.77.3 is not routed through enp0s3 before {name}")
             before = rx()
             out = run(
-                f"(sleep 3; mpstat -P ALL 5 1 > /tmp/mp.txt) & {cmd}; wait; echo MPSTAT; cat /tmp/mp.txt"
+                f"(sleep 3; mpstat -P ALL 5 1 > /tmp/mp.txt) & {cmd}; wait; echo"
+                " MPSTAT; cat /tmp/mp.txt"
             )
             out, _, mp = out.partition("MPSTAT")
             cores.append(cores_busy(mp))
             delta = rx() - before
             m = re.search(r"pps=(\d+)", out)
             sent = re.search(r"sent=(\d+)", out) or re.search(r"TX-packets: (\d+)", out)
-            # sendp(count=) is count-based: rate is packets over its own elapsed time, verified against the host
+            # sendp(count=) is count-based: rate is packets over its own elapsed time,
+            # verified against the host
             if m and sent:
                 guest_pps = int(m.group(1))
                 secs = int(sent.group(1)) / guest_pps if guest_pps else 0
@@ -126,8 +135,8 @@ def main():
             reports.append(f"sent={sent.group(1) if sent else '?'} host={delta}")
             time.sleep(2)
         line = (
-            f"{name:40} {statistics.median(rates):>18,} {statistics.median(cores):>11.2f} {rates!s:>40}  "
-            f"{'; '.join(reports)}"
+            f"{name:40} {statistics.median(rates):>18,}"
+            f" {statistics.median(cores):>11.2f} {rates!s:>40}  {'; '.join(reports)}"
         )
         print(line, flush=True)
         lines.append(line)

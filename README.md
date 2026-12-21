@@ -32,8 +32,9 @@ Frames go to 192.168.77.3, whose neighbor entry points at a MAC nobody owns, so 
 counts each one on `kbtap0` and drops it. The guest has these packages:
 
 ```text
-ethtool python3-scapy xdp-tools libxdp-devel libbpf-devel gcc clang llvm bpftool dpdk dpdk-tools dpdk-devel tcpdump
-nftables strace perf golang sysstat pciutils kernel-modules-extra liburing-devel masscan bc
+ethtool python3-scapy xdp-tools libxdp-devel libbpf-devel gcc clang llvm bpftool dpdk
+dpdk-tools dpdk-devel tcpdump nftables strace perf golang sysstat pciutils
+kernel-modules-extra liburing-devel masscan bc
 ```
 
 `vm/` is gitignored. Create the key with

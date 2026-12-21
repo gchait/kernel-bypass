@@ -1,10 +1,9 @@
 """Send the same 64-byte UDP frame from Python for a fixed time, four ways.
 
-usage: py_send.py MODE SECONDS
-  scapy-send     Scapy send() per packet (layer 3: Scapy routes and builds the Ethernet header itself)
-  scapy-sendp    Scapy sendp(count=N): one call, one socket, many packets
-  scapy-socket   one Scapy layer-2 socket reused for every packet
-  socket         Python's own UDP socket, send() per packet
+usage: py_send.py MODE SECONDS scapy-send     Scapy send() per packet (layer 3: Scapy
+routes and builds the Ethernet header itself) scapy-sendp    Scapy sendp(count=N): one
+call, one socket, many packets scapy-socket   one Scapy layer-2 socket reused for every
+packet socket         Python's own UDP socket, send() per packet
 """
 
 import socket

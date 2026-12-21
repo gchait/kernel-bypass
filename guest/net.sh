@@ -1,6 +1,7 @@
 #!/bin/bash
-# Configure the test NIC: unmanaged by NetworkManager, 192.168.77.2/24, and a static neighbor for the sink address
-# 192.168.77.3, whose MAC no host owns, so the host's kbtap0 counts each frame and then discards it.
+# Configure the test NIC: unmanaged by NetworkManager, 192.168.77.2/24, and a static
+# neighbor for the sink address 192.168.77.3, whose MAC no host owns, so the host's
+# kbtap0 counts each frame and then discards it.
 set -e
 nmcli device set enp0s3 managed no 2> /dev/null || true
 ip link set enp0s3 up

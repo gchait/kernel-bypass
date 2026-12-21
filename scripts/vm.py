@@ -1,7 +1,9 @@
-"""Boot a disposable QEMU/KVM VM from a cloud image (overlay disk, cloud-init over HTTP) and run commands over ssh.
+"""Boot a disposable QEMU/KVM VM from a cloud image (overlay disk, cloud-init over HTTP)
+and run commands over ssh.
 
-Users: 'op' (passwordless sudo) and 'dev' (no sudo), both with keys from vm/keys. The first NIC is QEMU user-mode
-networking for ssh; `extra` appends QEMU arguments, such as a second NIC on a host tap device.
+Users: 'op' (passwordless sudo) and 'dev' (no sudo), both with keys from vm/keys. The
+first NIC is QEMU user-mode networking for ssh; `extra` appends QEMU arguments, such as
+a second NIC on a host tap device.
 """
 
 import http.server
@@ -164,7 +166,8 @@ class VM:
         return self.run("op", "sudo bash -c " + shlex.quote(script))
 
     def reboot(self):
-        """Reboot from inside, then wait for ssh. Returns without logging anyone in except the admin probe."""
+        """Reboot from inside, then wait for ssh. Returns without logging anyone in
+        except the admin probe."""
         self.run("op", "sudo systemctl reboot", check_timeout=10)
         time.sleep(15)
         self.wait_ssh()

@@ -1,6 +1,8 @@
-"""CPU seconds per GB for plain TCP, TLS over TCP and quic-go (with and without UDP GSO) over the guest's loopback, at
-loopback's default 65536-byte MTU and at 1500 bytes. Client and server share one process pinned to guest CPUs 1-2.
-Each case runs RUNS times; the table reports medians. Needs guest/quicbench built in /root/kb/quicbench.
+"""CPU seconds per GB for plain TCP, TLS over TCP and quic-go (with and without UDP GSO)
+over the guest's loopback, at loopback's default 65536-byte MTU and at 1500 bytes.
+Client and server share one process pinned to guest CPUs 1-2.
+Each case runs RUNS times; the table reports medians. Needs guest/quicbench built in
+/root/kb/quicbench.
 """
 
 import re
@@ -26,8 +28,10 @@ def main():
     )
     lines = [
         (
-            f"quic-go {guest('grep -m1 quic-go /root/kb/quicbench/go.mod').split()[-1]}, "
-            f"kernel {guest('uname -r').strip()}, {BYTES / 1e9:.0f} GB per run, median of {RUNS}"
+            "quic-go"
+            f" {guest('grep -m1 quic-go /root/kb/quicbench/go.mod').split()[-1]},"
+            f" kernel {guest('uname -r').strip()}, {BYTES / 1e9:.0f} GB per run, median"
+            f" of {RUNS}"
         ),
         f"{'case':32} {'lo MTU':>7} {'Gbit/s':>7} {'CPU s/GB':>9}",
     ]
@@ -37,14 +41,18 @@ def main():
             gbps, cpu = [], []
             for _ in range(RUNS):
                 out = guest(
-                    f"cd /root/kb/quicbench && {env} taskset -c 1,2 ./quicbench {mode} {BYTES}"
+                    f"cd /root/kb/quicbench && {env} taskset -c 1,2 ./quicbench {mode}"
+                    f" {BYTES}"
                 )
                 m = re.search(r"gbps=([\d.]+) cpu_s_per_gb=([\d.]+)", out)
                 if not m:
                     sys.exit(f"{name} at MTU {mtu} failed: {out}")
                 gbps.append(float(m.group(1)))
                 cpu.append(float(m.group(2)))
-            line = f"{name:32} {mtu:>7} {statistics.median(gbps):>7.2f} {statistics.median(cpu):>9.2f}"
+            line = (
+                f"{name:32} {mtu:>7} {statistics.median(gbps):>7.2f}"
+                f" {statistics.median(cpu):>9.2f}"
+            )
             print(line, flush=True)
             lines.append(line)
     guest("ip link set lo mtu 65536")

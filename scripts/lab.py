@@ -1,12 +1,14 @@
-"""A Fedora 45 KVM guest with a second virtio-net NIC on a host tap device, kbtap0, backed by vhost-net.
+"""A Fedora 45 KVM guest with a second virtio-net NIC on a host tap device, kbtap0,
+backed by vhost-net.
 
-Packets the guest sends on that NIC arrive on kbtap0, so the host's receive counter for kbtap0 measures every transmit
-method the same way, including DPDK, which takes the NIC away from the guest kernel.
+Packets the guest sends on that NIC arrive on kbtap0, so the host's receive counter for
+kbtap0 measures every transmit method the same way, including DPDK, which takes the NIC
+away from the guest kernel.
 
-    lab.py up               boot the guest and create kbtap0 (192.168.77.1/24 on the host)
-    lab.py run 'cmd'        run a command in the guest as root
-    lab.py push SRC         copy a local file into /root/kb in the guest
-    lab.py down             power off the guest and delete kbtap0
+lab.py up               boot the guest and create kbtap0 (192.168.77.1/24 on the host)
+lab.py run 'cmd'        run a command in the guest as root lab.py push SRC         copy
+a local file into /root/kb in the guest lab.py down             power off the guest and
+delete kbtap0
 """
 
 import shlex
@@ -59,7 +61,10 @@ def up():
         "-netdev",
         f"tap,id=n1,ifname={TAP},script=no,downscript=no,vhost=on,queues=2",
         "-device",
-        f"virtio-net-pci,netdev=n1,mac={MAC},mq=on,vectors=6,disable-legacy=on,iommu_platform=on",
+        (
+            f"virtio-net-pci,netdev=n1,mac={MAC},mq=on,vectors=6,"
+            "disable-legacy=on,iommu_platform=on"
+        ),
     ]
     vm = VM("lab", IMAGE, memory=8192, disk="40G", smp=4, extra=extra)
     STATE.write_text(str(vm.ssh_port))

@@ -1,12 +1,15 @@
-// Transfer N bytes over loopback in one process, client and server, and report throughput and CPU seconds per GB.
+// Transfer N bytes over loopback in one process, client and server, and report
+// throughput and CPU seconds per GB.
 //
 // usage: quicbench quic|tls|tcp BYTES
 //
-//	quic  quic-go (userspace QUIC over the kernel's UDP sockets); set QUIC_GO_DISABLE_GSO=true to turn off UDP GSO
+//	quic  quic-go (userspace QUIC over the kernel's UDP sockets); set
+//	      QUIC_GO_DISABLE_GSO=true to turn off UDP GSO
 //	tls   Go crypto/tls over a kernel TCP socket
 //	tcp   a kernel TCP socket with no encryption
 //
-// quic and tls both negotiate TLS 1.3 with AES-128-GCM, so the encryption work is the same.
+// quic and tls both negotiate TLS 1.3 with AES-128-GCM, so the encryption work is the
+// same.
 package main
 
 import (
@@ -30,12 +33,23 @@ import (
 
 func tlsConfig() *tls.Config {
 	key, _ := rsa.GenerateKey(rand.Reader, 2048)
-	tmpl := x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "bench"},
-		NotBefore: time.Now(), NotAfter: time.Now().Add(time.Hour), DNSNames: []string{"localhost"}}
+	tmpl := x509.Certificate{
+		SerialNumber: big.NewInt(1),
+		Subject:      pkix.Name{CommonName: "bench"},
+		NotBefore:    time.Now(),
+		NotAfter:     time.Now().Add(time.Hour),
+		DNSNames:     []string{"localhost"},
+	}
 	der, _ := x509.CreateCertificate(rand.Reader, &tmpl, &tmpl, &key.PublicKey, key)
-	return &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}},
-		InsecureSkipVerify: true, NextProtos: []string{"bench"}, MinVersion: tls.VersionTLS13,
-		CipherSuites: []uint16{tls.TLS_AES_128_GCM_SHA256}}
+	return &tls.Config{
+		Certificates: []tls.Certificate{
+			{Certificate: [][]byte{der}, PrivateKey: key},
+		},
+		InsecureSkipVerify: true,
+		NextProtos:         []string{"bench"},
+		MinVersion:         tls.VersionTLS13,
+		CipherSuites:       []uint16{tls.TLS_AES_128_GCM_SHA256},
+	}
 }
 
 func cpu() float64 {
@@ -69,7 +83,10 @@ func main() {
 
 	switch mode {
 	case "quic":
-		qcfg := &quic.Config{MaxStreamReceiveWindow: 32 << 20, MaxConnectionReceiveWindow: 64 << 20}
+		qcfg := &quic.Config{
+			MaxStreamReceiveWindow:     32 << 20,
+			MaxConnectionReceiveWindow: 64 << 20,
+		}
 		ln, err := quic.ListenAddr("127.0.0.1:4433", cfg, qcfg)
 		if err != nil {
 			panic(err)
@@ -111,5 +128,6 @@ func main() {
 	got := <-done
 	secs, cpus := time.Since(start).Seconds(), cpu()-cpu0
 	gb := float64(got) / 1e9
-	fmt.Printf("mode=%s bytes=%d gbps=%.2f cpu_s_per_gb=%.2f\n", mode, got, gb*8/secs, cpus/gb)
+	fmt.Printf("mode=%s bytes=%d gbps=%.2f cpu_s_per_gb=%.2f\n",
+		mode, got, gb*8/secs, cpus/gb)
 }

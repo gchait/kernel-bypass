@@ -58,7 +58,7 @@ METHODS = [
 ]
 
 
-def run(cmd):
+def run(cmd: str) -> str:
     return guest(f"cd /root/kb && {{ {cmd}; }}")
 
 
@@ -70,14 +70,15 @@ def setup():
     print(
         run(
             "gcc -O2 -Wall -o udp_send udp_send.c && gcc -O2 -Wall -o packet_send"
-            " packet_send.c && gcc -O2 -Wall -o xsk_send xsk_send.c -lxdp -lbpf && gcc"
-            " -O2 -Wall -o uring_send uring_send.c -luring && bash net.sh && uname -r"
+            + " packet_send.c && gcc -O2 -Wall -o xsk_send xsk_send.c -lxdp -lbpf &&"
+            + " gcc -O2 -Wall -o uring_send uring_send.c -luring && bash net.sh &&"
+            + " uname -r"
         ),
         end="",
     )
 
 
-def cores_busy(mpstat):
+def cores_busy(mpstat: str) -> float:
     """Sum of busy share across all guest CPUs from `mpstat -P ALL` averages, in
     cores."""
     rows = [
@@ -107,14 +108,16 @@ def main():
     for name, cmd in METHODS:
         if only and only not in name:
             continue
-        rates, reports, cores = [], [], []
+        rates: list[int] = []
+        reports: list[str] = []
+        cores: list[float] = []
         for _ in range(RUNS):
             if not route_ok():
                 sys.exit(f"192.168.77.3 is not routed through enp0s3 before {name}")
             before = rx()
             out = run(
                 f"(sleep 3; mpstat -P ALL 5 1 > /tmp/mp.txt) & {cmd}; wait; echo"
-                " MPSTAT; cat /tmp/mp.txt"
+                + " MPSTAT; cat /tmp/mp.txt"
             )
             out, _, mp = out.partition("MPSTAT")
             cores.append(cores_busy(mp))
@@ -141,7 +144,7 @@ def main():
         print(line, flush=True)
         lines.append(line)
     dest.parent.mkdir(exist_ok=True)
-    dest.write_text("\n".join(lines) + "\n")
+    _ = dest.write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

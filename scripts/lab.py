@@ -24,13 +24,13 @@ TAP = "kbtap0"
 MAC = "52:54:00:77:00:02"
 
 
-def sudo(*args, check=True):
+def sudo(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["sudo", "-n", *args], check=check, capture_output=True, text=True
     )
 
 
-def ssh(cmd, capture=False):
+def ssh(cmd: str, capture: bool = False) -> subprocess.CompletedProcess[str]:
     port = STATE.read_text().strip()
     return subprocess.run(
         [
@@ -47,16 +47,18 @@ def ssh(cmd, capture=False):
     )
 
 
-def guest(cmd):
+def guest(cmd: str) -> str:
     """Run a command in the guest as root and return its output."""
     r = ssh(cmd, capture=True)
     return r.stdout + r.stderr
 
 
 def up():
-    sudo("ip", "tuntap", "add", "dev", TAP, "mode", "tap", "multi_queue", check=False)
-    sudo("ip", "addr", "replace", "192.168.77.1/24", "dev", TAP)
-    sudo("ip", "link", "set", TAP, "up")
+    _ = sudo(
+        "ip", "tuntap", "add", "dev", TAP, "mode", "tap", "multi_queue", check=False
+    )
+    _ = sudo("ip", "addr", "replace", "192.168.77.1/24", "dev", TAP)
+    _ = sudo("ip", "link", "set", TAP, "up")
     extra = [
         "-netdev",
         f"tap,id=n1,ifname={TAP},script=no,downscript=no,vhost=on,queues=2",
@@ -67,14 +69,14 @@ def up():
         ),
     ]
     vm = VM("lab", IMAGE, memory=8192, disk="40G", smp=4, extra=extra)
-    STATE.write_text(str(vm.ssh_port))
+    _ = STATE.write_text(str(vm.ssh_port))
     vm.httpd.shutdown()
     print("up, ssh port", vm.ssh_port)
 
 
 def down():
-    ssh("systemctl poweroff")
-    sudo("ip", "link", "del", TAP, check=False)
+    _ = ssh("systemctl poweroff")
+    _ = sudo("ip", "link", "del", TAP, check=False)
 
 
 if __name__ == "__main__":

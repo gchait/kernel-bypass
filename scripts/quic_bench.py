@@ -36,13 +36,14 @@ def main():
         f"{'case':32} {'lo MTU':>7} {'Gbit/s':>7} {'CPU s/GB':>9}",
     ]
     for mtu in (65536, 1500):
-        guest(f"ip link set lo mtu {mtu}")
+        _ = guest(f"ip link set lo mtu {mtu}")
         for name, mode, env in CASES:
-            gbps, cpu = [], []
+            gbps: list[float] = []
+            cpu: list[float] = []
             for _ in range(RUNS):
                 out = guest(
-                    f"cd /root/kb/quicbench && {env} taskset -c 1,2 ./quicbench {mode}"
-                    f" {BYTES}"
+                    f"cd /root/kb/quicbench && {env} taskset -c 1,2 ./quicbench"
+                    + f" {mode} {BYTES}"
                 )
                 m = re.search(r"gbps=([\d.]+) cpu_s_per_gb=([\d.]+)", out)
                 if not m:
@@ -55,8 +56,8 @@ def main():
             )
             print(line, flush=True)
             lines.append(line)
-    guest("ip link set lo mtu 65536")
-    OUT.write_text("\n".join(lines) + "\n")
+    _ = guest("ip link set lo mtu 65536")
+    _ = OUT.write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

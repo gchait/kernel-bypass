@@ -9,6 +9,10 @@ packet socket         Python's own UDP socket, send() per packet
 import socket
 import sys
 import time
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from scapy.supersocket import SuperSocket
 
 MODE, SECONDS = sys.argv[1], float(sys.argv[2])
 IFACE, DST, DST_MAC = "enp0s3", "192.168.77.3", "02:00:00:00:00:99"
@@ -21,28 +25,30 @@ if MODE == "socket":
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.connect((DST, 9))
     while time.monotonic() < end:
-        s.send(PAYLOAD)
+        s.send(PAYLOAD)  # pyright: ignore[reportUnusedCallResult]
         sent += 1
 else:
-    from scapy.all import IP, UDP, Ether, conf, send, sendp
+    from scapy.all import conf, send, sendp
+    from scapy.layers.inet import IP, UDP
+    from scapy.layers.l2 import Ether
 
     conf.verb = 0
-    conf.netcache.arp_cache[DST] = DST_MAC
+    conf.netcache.arp_cache[DST] = DST_MAC  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
     l3 = IP(dst=DST) / UDP(sport=40000, dport=9) / PAYLOAD
     frame = Ether(dst=DST_MAC) / l3
     if MODE == "scapy-send":
         while time.monotonic() < end:
-            send(l3)
+            send(l3)  # pyright: ignore[reportUnusedCallResult]
             sent += 1
     elif MODE == "scapy-sendp":
         n = 50000
-        sendp(frame, iface=IFACE, count=n)
+        _ = sendp(frame, iface=IFACE, count=n)
         sent = n
         end = time.monotonic()
     elif MODE == "scapy-socket":
-        s = conf.L2socket(iface=IFACE)
+        l2 = cast("SuperSocket", conf.L2socket(iface=IFACE))  # pyright: ignore[reportUnknownMemberType]
         while time.monotonic() < end:
-            s.send(frame)
+            l2.send(frame)  # pyright: ignore[reportUnusedCallResult]
             sent += 1
 elapsed = max(time.monotonic(), end) - start if MODE != "scapy-sendp" else end - start
 print(f"sent={sent} pps={sent / elapsed:.0f}")
